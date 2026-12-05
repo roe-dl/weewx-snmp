@@ -8,3 +8,5 @@
 * fix shutDown() function
 * enhance error logging
 * update docu for WeeWX5 and PySNMP4
+0.5
+* replace `time.sleep` by `threading.Event.wait`

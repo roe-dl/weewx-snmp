@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SNMP Service for WeeWX
-# Copyright (C) 2022, 2023 Johanna Roedenbeck
+# Copyright (C) 2022, 2023, 2026 Johanna Roedenbeck
 
 """
 
@@ -19,7 +19,7 @@
 
 """
 
-VERSION = "0.4"
+VERSION = "0.5"
 
 """
     common units and unit groups:
@@ -210,6 +210,7 @@ class SNMPthread(threading.Thread):
         self.query_interval = query_interval
         
         self.running = True
+        self.evt = threading.Event()
         
         ots = ('once','loop')
         
@@ -277,6 +278,7 @@ class SNMPthread(threading.Thread):
     def shutDown(self):
         """ request thread shutdown """
         self.running = False
+        self.evt.set()
         loginf("thread '%s': shutdown requested" % self.name)
         
     def getRecord(self, ot):
@@ -421,7 +423,7 @@ class SNMPthread(threading.Thread):
             self.getRecord('once')
             while self.running:
                 self.getRecord('loop')
-                time.sleep(self.query_interval)
+                self.evt.wait(self.query_interval)
         except Exception as e:
             logerr("thread '%s': %s %s" % (self.name,e.__class__.__name__,e))
             for ii in traceback.format_tb(e.__traceback__):
